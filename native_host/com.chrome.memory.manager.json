@@ -1,0 +1,9 @@
+{
+  "name": "com.chrome.memory.manager",
+  "description": "Chrome Memory Manager Native Host",
+  "path": "/Users/honglichang/chrome-memory-manager/native_host/chrome_memory_host.py",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://PLACEHOLDER_EXT_ID/"
+  ]
+}

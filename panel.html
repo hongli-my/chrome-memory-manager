@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <div class="p">
+    <div class="hd">
+      <div class="hd-row"><span class="lb">Chrome 内存</span><span class="vl" id="cm">--</span></div>
+      <div class="bar"><div class="bar-fill" id="bf"></div></div>
+      <div class="hd-row sm"><span>系统已用 <b id="su">--</b></span><span>总计 <b id="st">--</b></span></div>
+    </div>
+    <div class="acts">
+      <button id="rBtn" class="b1">⚡ 一键释放</button>
+      <button id="cBtn" class="b2">🗑 清理缓存</button>
+      <button id="fBtn" class="b3">↻</button>
+    </div>
+    <div class="tabs">
+      <button class="t active" data-t="all">全部 <i id="nA">0</i></button>
+      <button class="t" data-t="tabs">标签页 <i id="nT">0</i></button>
+      <button class="t" data-t="gpu">GPU <i id="nG">0</i></button>
+      <button class="t" data-t="other">其他 <i id="nO">0</i></button>
+    </div>
+    <div class="list" id="ls">加载中...</div>
+    <div class="ft"><span id="ut">--</span><span>RSS · 与 Lemon 一致</span></div>
+  </div>
+  <script src="panel.js"></script>
+</body>
+</html>

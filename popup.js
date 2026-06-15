@@ -104,5 +104,13 @@ $('#cBtn').addEventListener('click',function(){
   });
 });
 
-// 初始化
-chrome.runtime.sendMessage({action:'getAllData'},function(d){window._data=d;renderAll()});
+// 初始化：先用缓存数据渲染，再异步刷新
+chrome.runtime.sendMessage({action:'getAllData'},function(d){
+  window._data=d;renderAll();
+  // 延迟 100ms 再拉一次最新数据（等待后台 refreshData 完成）
+  setTimeout(function(){
+    chrome.runtime.sendMessage({action:'getAllData'},function(d2){
+      if(d2&&!d2.error){window._data=d2;renderAll()}
+    });
+  },800);
+});

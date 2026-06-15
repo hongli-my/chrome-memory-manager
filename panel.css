@@ -1,5 +1,5 @@
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#fff;color:#1a2332;font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+body{background:#fff;color:#1a2332;font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-width:280px}
 .p{display:flex;flex-direction:column;height:100vh}
 .hd{padding:12px 16px;border-bottom:1px solid #eee}
 .hd-row{display:flex;justify-content:space-between;align-items:center}
@@ -10,7 +10,7 @@ body{background:#fff;color:#1a2332;font:13px -apple-system,BlinkMacSystemFont,"P
 .sm{font-size:10px;color:#999;margin-top:4px}
 .sm b{color:#666;font-weight:600}
 .acts{display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid #eee}
-.b1,.b2,.b3{padding:6px 12px;border-radius:5px;font-size:11px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#555}
+.b1,.b2,.b3{padding:6px 12px;border-radius:5px;font-size:11px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#555;white-space:nowrap}
 .b1{background:#1677ff;color:#fff;border-color:#1677ff}
 .b1:hover{background:#4096ff}
 .b2:hover{border-color:#1677ff;color:#1677ff}

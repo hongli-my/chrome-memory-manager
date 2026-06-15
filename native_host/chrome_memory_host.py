@@ -6,6 +6,7 @@ import sys
 import json
 import subprocess
 import struct
+import threading
 
 def get_chrome_processes():
     """获取所有 Chrome 进程的 RSS 内存"""
@@ -147,9 +148,20 @@ def main():
         elif action == 'getSystemMemory':
             send_message(get_system_memory())
         elif action == 'getAll':
+            # 并行执行 ps 和 vm_stat，减少总耗时
+            chrome_result = [None]
+            system_result = [None]
+            def run_chrome():
+                chrome_result[0] = get_chrome_processes()
+            def run_system():
+                system_result[0] = get_system_memory()
+            t1 = threading.Thread(target=run_chrome)
+            t2 = threading.Thread(target=run_system)
+            t1.start(); t2.start()
+            t1.join(); t2.join()
             send_message({
-                'chrome': get_chrome_processes(),
-                'system': get_system_memory()
+                'chrome': chrome_result[0],
+                'system': system_result[0]
             })
         else:
             send_message({'error': 'Unknown action: ' + action})

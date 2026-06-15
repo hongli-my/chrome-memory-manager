@@ -1,6 +1,11 @@
-// background.js - Chrome 内存管家 v3 (Badge + Popup)
+// background.js - Chrome 内存管家 v3.1 (Badge + Side Panel)
 var NATIVE_HOST = 'com.chrome.memory.manager';
 var badgeTimer = null;
+
+// 点击图标 → 打开侧边栏
+chrome.action.onClicked.addListener(function(tab) {
+  chrome.sidePanel.open({ tabId: tab.id });
+});
 
 function sendNative(msg) {
   return new Promise(function(ok) {
@@ -77,7 +82,15 @@ function startBadge() {
 // 消息处理
 chrome.runtime.onMessage.addListener(function(msg, sender, sendResponse) {
   if (msg.action === 'getAllData') {
-    refreshData().then(function(d) { sendResponse(d); }).catch(function(e) { sendResponse({ error: e.message }); });
+    // 先返回缓存数据，让侧边栏秒开；然后异步刷新
+    if (cachedData) {
+      var snap = Object.assign({}, cachedData, { _cached: true });
+      sendResponse(snap);
+      // 后台刷新，下次打开或 badge 更新时拿到最新数据
+      refreshData();
+    } else {
+      refreshData().then(function(d) { sendResponse(d); }).catch(function(e) { sendResponse({ error: e.message }); });
+    }
     return true;
   }
   if (msg.action === 'discardTab') {

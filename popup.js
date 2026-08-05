@@ -140,7 +140,15 @@ $('#tBtn').addEventListener('click', async function () {
   setTimeout(() => { b.textContent = '📦 收标签'; b.disabled = false; }, 2000);
 });
 
+// 收完关闭偏好持久化（右键菜单触发时 popup 未开，需从 storage 读）
+$('#opt-close').addEventListener('change', function () {
+  chrome.storage.local.set({ collectCloseTab: this.checked });
+});
+
 // ---- 初始化 ----
+chrome.storage.local.get({ collectCloseTab: true }, (pref) => {
+  $('#opt-close').checked = pref.collectCloseTab;
+});
 chrome.runtime.sendMessage({ action: 'getAllData' }, (d) => {
   window._data = d; renderAll();
   setTimeout(() => {

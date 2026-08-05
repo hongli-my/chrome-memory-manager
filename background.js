@@ -19,6 +19,12 @@ function badge(text, color) {
   if (color) chrome.action.setBadgeBackgroundColor({ color });
 }
 
+// 闪显后恢复内存数值（单收反馈用）
+function flashBadge(text = '✓', color = '#00b578') {
+  badge(text, color);
+  setTimeout(updateBadge, 1500);
+}
+
 // ===================== 1. 原生 Native Host =====================
 function sendNative(msg) {
   return new Promise((resolve) => {
@@ -73,7 +79,14 @@ function startBadge() {
 }
 
 chrome.runtime.onStartup.addListener(startBadge);
-chrome.runtime.onInstalled.addListener(startBadge);
+chrome.runtime.onInstalled.addListener(() => {
+  startBadge();
+  chrome.contextMenus.create({
+    id: 'collect-this-tab',
+    title: '收集此标签到本地',
+    contexts: ['tab'],
+  }, () => { void chrome.runtime.lastError; }); // 重复 id 忽略
+});
 
 // ===================== 3. 动作1：释放内存 =====================
 async function releaseMemory() {
@@ -96,12 +109,30 @@ async function clearCache() {
 
 // ===================== 5. 动作3：收标签（OneTab）=====================
 async function collectTabs(opts = {}) {
-  const tabs = await chrome.tabs.query({ currentWindow: true });
-  const httpTabs = tabs.filter((t) => /^https?:/.test(t.url));
+  // 按 id 收单个 / 否则收当前窗口全部 http 标签
+  let httpTabs;
+  if (Array.isArray(opts.tabIds) && opts.tabIds.length) {
+    const got = await Promise.all(opts.tabIds.map((id) => chrome.tabs.get(id)));
+    httpTabs = got.filter((t) => t && /^https?:/.test(t.url));
+  } else {
+    const tabs = await chrome.tabs.query({ currentWindow: true });
+    httpTabs = tabs.filter((t) => /^https?:/.test(t.url));
+  }
+  if (!httpTabs.length) return { ok: false, error: 'no http tabs', count: 0, single: false };
+
+  // close 偏好：显式传优先，否则从 storage 读（右键菜单触发时 popup 未开）
+  let close;
+  if (opts.close !== undefined) close = opts.close;
+  else {
+    const pref = await chrome.storage.local.get({ collectCloseTab: true });
+    close = pref.collectCloseTab;
+  }
+
+  const isSingle = httpTabs.length === 1;
   const payload = {
     tabs: httpTabs.map((t) => ({ url: t.url, title: t.title, favIconUrl: t.favIconUrl })),
     title: opts.title,
-    close: opts.close !== false,
+    close,
     source: 'chrome-memory-manager',
   };
   try {
@@ -115,13 +146,16 @@ async function collectTabs(opts = {}) {
     const data = await chrome.storage.local.get({ pendingCollects: [] });
     data.pendingCollects.push(payload);
     await chrome.storage.local.set({ pendingCollects: data.pendingCollects });
-    return { ok: false, error: String(e), queued: true };
+    return { ok: false, error: String(e), queued: true, count: httpTabs.length, single: isSingle };
   }
-  if (payload.close) {
+  if (close) {
     await chrome.tabs.remove(httpTabs.map((t) => t.id));
   }
-  await chrome.tabs.create({ url: LISTING_URL });
-  return { ok: true, count: payload.tabs.length };
+  // 单收不跳列表页（对齐 OneTab 单页发送）；批量收保持跳列表页
+  if (!isSingle) {
+    await chrome.tabs.create({ url: LISTING_URL });
+  }
+  return { ok: true, count: httpTabs.length, single: isSingle };
 }
 
 // ===================== 6. 失败重试队列 =====================
@@ -191,4 +225,17 @@ chrome.commands.onCommand.addListener((command) => {
   if (command === 'release-memory') waitUntil(releaseMemory());
   else if (command === 'clear-cache') waitUntil(clearCache());
   else if (command === 'collect-tabs') waitUntil(collectTabs());
+});
+
+// ===================== 9. 标签条右键菜单：收集此标签 =====================
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== 'collect-this-tab') return;
+  if (!tab || !/^https?:/.test(tab.url)) {
+    flashBadge('✗', '#e8384f');
+    return;
+  }
+  collectTabs({ tabIds: [tab.id] }).then(
+    (r) => flashBadge(r && r.ok ? '✓' : '✗', r && r.ok ? '#00b578' : '#e8384f'),
+    () => flashBadge('✗', '#e8384f')
+  );
 });

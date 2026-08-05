@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Chrome 内存管家",
-  "version": "3.1.0",
-  "description": "监控 Chrome 内存，与 Lemon 口径一致",
-  "permissions": ["tabs", "nativeMessaging", "browsingData", "sidePanel"],
+  "version": "3.2.0",
+  "description": "监控 Chrome 内存 + 一键释放 / 清理缓存 / 收标签到本地",
+  "permissions": ["tabs", "nativeMessaging", "browsingData", "sidePanel", "storage", "alarms", "contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
   "action": {
+    "default_title": "Chrome 内存管家",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -20,6 +23,12 @@
     "default_path": "panel.html"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "release-memory": { "suggested_key": { "default": "Alt+M" }, "description": "释放内存" },
+    "clear-cache":    { "suggested_key": { "default": "Alt+C" }, "description": "清理缓存" },
+    "collect-tabs":   { "suggested_key": { "default": "Alt+T" }, "description": "收标签到本地" }
   }
 }

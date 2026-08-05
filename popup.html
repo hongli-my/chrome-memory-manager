@@ -2,44 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{width:360px;background:#fff;color:#1a2332;font:12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
-.hd{padding:10px 14px;border-bottom:1px solid #eee}
-.hd-r{display:flex;justify-content:space-between;align-items:center}
-.lb{font-size:11px;color:#888}
-.vl{font-size:22px;font-weight:700;color:#1677ff}
-.bar{height:5px;background:#f0f0f0;border-radius:3px;margin:6px 0;overflow:hidden}
-.bar-f{height:100%;border-radius:3px;transition:width .3s}
-.hd-s{display:flex;justify-content:space-between;font-size:9px;color:#aaa;margin-top:3px}
-.hd-s b{color:#666}
-.acts{display:flex;gap:5px;padding:7px 14px;border-bottom:1px solid #eee}
-.b1,.b2{padding:5px 10px;border-radius:4px;font-size:10px;cursor:pointer;border:1px solid #ddd;background:#fff;color:#555}
-.b1{background:#1677ff;color:#fff;border-color:#1677ff}
-.b2:hover{border-color:#1677ff;color:#1677ff}
-.tabs{display:flex;border-bottom:1px solid #eee;padding:0 6px}
-.t{padding:6px 10px;border:none;background:none;font-size:10px;color:#999;cursor:pointer;display:flex;align-items:center;gap:3px}
-.t:hover{color:#555}
-.t.on{color:#1677ff;border-bottom:2px solid #1677ff}
-.t i{font-style:normal;font-size:8px;background:#f0f0f0;padding:0 4px;border-radius:6px;color:#999}
-.t.on i{background:#e8f2ff;color:#1677ff}
-.ls{max-height:380px;overflow-y:auto}
-.ls::-webkit-scrollbar{width:3px}
-.ls::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
-.it{display:flex;align-items:center;padding:6px 14px;gap:7px;border-bottom:1px solid #f7f7f7}
-.it:hover{background:#fafafa}
-.it.off{opacity:.4}
-.ic{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
-.c0{background:#e8f2ff}.c1{background:#e6f9f1}.c2{background:#ffebeb}.c3{background:#fff4e6}.c4{background:#f0ebff}.c5{background:#e6f9f9}.c6{background:#f0f0f0}
-.nf{flex:1;min-width:0}
-.nm{font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dt{font-size:9px;color:#aaa;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mb{font-size:11px;font-weight:600;flex-shrink:0;text-align:right;min-width:40px;font-variant-numeric:tabular-nums}
-.lo{color:#00b578}.mi{color:#ed6a0c}.hi{color:#e8384f}
-.db{background:none;border:1px solid #eee;color:#999;padding:1px 6px;border-radius:3px;font-size:9px;cursor:pointer}
-.db:hover{border-color:#e8384f;color:#e8384f}
-.ft{display:flex;justify-content:space-between;padding:5px 14px;font-size:8px;color:#bbb;border-top:1px solid #eee}
-</style>
+<link rel="stylesheet" href="popup.css">
 </head>
 <body>
 <div class="hd">
@@ -50,6 +13,10 @@ body{width:360px;background:#fff;color:#1a2332;font:12px -apple-system,BlinkMacS
 <div class="acts">
   <button class="b1" id="rBtn">⚡ 一键释放</button>
   <button class="b2" id="cBtn">🗑 清理缓存</button>
+  <button class="b3" id="tBtn">📦 收标签</button>
+</div>
+<div class="row-collect">
+  <label class="opt"><input type="checkbox" id="opt-close" checked>收完关闭标签</label>
 </div>
 <div class="tabs">
   <button class="t on" data-t="all">全部 <i id="nA">0</i></button>
